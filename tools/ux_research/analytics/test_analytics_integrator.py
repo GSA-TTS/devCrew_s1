@@ -56,6 +56,16 @@ class TestAnalyticsCache:
         assert key1 == key2
         assert key1 != key3
 
+    def test_cache_key_with_md5_disabled(self):
+        """Repeated requests still hit the cache when the runtime blocks MD5."""
+        cache = AnalyticsCache()
+        args = ("hotjar", "12345", "heatmap")
+        with patch(
+            "hashlib.md5", side_effect=ValueError("disabled for FIPS"), create=True
+        ):
+            cache.set(cache._make_key(*args), "cached")
+            assert cache.get(cache._make_key(*args)) == "cached"
+
 
 class TestRateLimiter:
     """Test RateLimiter functionality."""

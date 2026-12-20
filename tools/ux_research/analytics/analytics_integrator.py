@@ -161,10 +161,10 @@ class AnalyticsCache:
             *args: Arguments to hash
 
         Returns:
-            MD5 hash as cache key
+            SHA-256 hash as cache key
         """
         key_str = json.dumps(args, sort_keys=True, default=str)
-        return hashlib.md5(key_str.encode()).hexdigest()
+        return hashlib.sha256(key_str.encode()).hexdigest()
 
 
 class RateLimiter:
