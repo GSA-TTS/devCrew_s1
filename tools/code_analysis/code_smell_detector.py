@@ -90,7 +90,8 @@ class DuplicateDetector:
         # Normalize code for comparison
         normalized = self._normalize_code(code)
         if len(normalized.splitlines()) >= self.min_lines:
-            block_hash = hashlib.md5(normalized.encode()).hexdigest()
+            # Keep the 32-character fingerprint exposed by get_duplicates().
+            block_hash = hashlib.sha256(normalized.encode()).hexdigest()[:32]
             self.code_blocks[block_hash].append({
                 "filename": filename,
                 "start_line": start_line,

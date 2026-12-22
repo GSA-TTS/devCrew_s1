@@ -9,6 +9,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from complexity_analyzer import (
     ComplexityAnalyzer,
@@ -265,6 +266,20 @@ class TestCodeSmellDetector(unittest.TestCase):
             max_parameters=3,
         )
         self.detector = CodeSmellDetector(config=config)
+
+    def test_duplicate_detection_without_md5(self):
+        """Keep code smells and duplicate groups when Python blocks MD5."""
+        with patch(
+            "hashlib.md5", side_effect=ValueError("disabled for FIPS"), create=True
+        ):
+            self.detector.detect(COMPLEX_FUNCTION, "first.py")
+            result = self.detector.detect(COMPLEX_FUNCTION, "second.py")
+
+        self.assertIn("long_method", [s["name"] for s in result["smells"]])
+        self.assertEqual(len(result["duplicates"]), 1)
+        duplicate = result["duplicates"][0]
+        self.assertEqual(duplicate["occurrences"], 2)
+        self.assertRegex(duplicate["hash"], r"^[0-9a-f]{32}$")
 
     def test_detect_long_method(self):
         """Test detection of long methods."""
