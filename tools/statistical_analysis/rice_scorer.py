@@ -11,6 +11,7 @@ for feature prioritization and backlog management.
 
 import json
 import logging
+import math
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Union
 
@@ -117,8 +118,8 @@ class RICEScorer:
         for key in ["reach", "impact", "confidence"]:
             if key not in self.weights:
                 self.weights[key] = 1.0
-            if self.weights[key] <= 0:
-                raise ValidationError(f"Weight for {key} must be positive")
+            if self.weights[key] <= 0 or not math.isfinite(self.weights[key]):
+                raise ValidationError(f"Weight for {key} must be positive and finite")
 
         logger.info(
             f"Initialized RICEScorer with weights: {self.weights}, "
@@ -348,7 +349,7 @@ class RICEScorer:
         """Validate reach value."""
         if not isinstance(reach, (int, float)):
             raise ValidationError(f"Reach must be numeric, got {type(reach)}")
-        if reach < 0 or reach > 100:
+        if reach < 0 or reach > 100 or not math.isfinite(reach):
             raise ValidationError(f"Reach must be 0-100, got {reach}")
 
     def _validate_impact(self, impact: float) -> None:
@@ -364,15 +365,15 @@ class RICEScorer:
         """Validate confidence value."""
         if not isinstance(confidence, (int, float)):
             raise ValidationError(f"Confidence must be numeric, got {type(confidence)}")
-        if confidence < 0 or confidence > 100:
+        if confidence < 0 or confidence > 100 or not math.isfinite(confidence):
             raise ValidationError(f"Confidence must be 0-100, got {confidence}")
 
     def _validate_effort(self, effort: float) -> None:
         """Validate effort value."""
         if not isinstance(effort, (int, float)):
             raise ValidationError(f"Effort must be numeric, got {type(effort)}")
-        if effort <= 0:
-            raise ValidationError(f"Effort must be positive, got {effort}")
+        if effort <= 0 or not math.isfinite(effort):
+            raise ValidationError(f"Effort must be positive and finite, got {effort}")
 
     def impute_missing(
         self, df: pd.DataFrame, strategy: str = "median"
